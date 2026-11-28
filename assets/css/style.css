@@ -1225,3 +1225,19 @@ footer {
 .country-sections .info-grid { padding-bottom: 36px; }
 .country-sections .info-grid:last-child { padding-bottom: 80px; }
 .info-card h3 a { color: inherit; }
+
+/* Instagram reel embed on country pages (9:16 reels, kept narrow so the card grid stays tidy) */
+.video-embed {
+  width: 100%;
+  max-width: 340px;
+  margin: 0 auto 10px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+.video-embed iframe {
+  display: block;
+  width: 100%;
+  height: 600px;
+  border: 0;
+}
