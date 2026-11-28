@@ -25,6 +25,20 @@ function textOrPlaceholder(value, placeholder) {
   return `<p>${value || placeholder}</p>`;
 }
 
+// Instagram reel/post URLs are shown as an in-page player; any other URL stays a plain link.
+function instagramShortcode(url) {
+  const m = /instagram\.com\/(?:[^/]+\/)?(?:reel|p)\/([A-Za-z0-9_-]+)/.exec(url || "");
+  return m ? m[1] : null;
+}
+
+function renderVideoBlock(country) {
+  if (!country.videoUrl) return `<p>準備中です。</p>`;
+  const sc = instagramShortcode(country.videoUrl);
+  if (!sc) return `<p><a href="${country.videoUrl}" target="_blank" rel="noopener">関連動画を見る →</a></p>`;
+  return `<div class="video-embed"><iframe src="https://www.instagram.com/reel/${sc}/embed/" title="${country.name}の動画(Instagram)" loading="lazy" allowfullscreen scrolling="no"></iframe></div>
+        <p><a href="https://www.instagram.com/reel/${sc}/" target="_blank" rel="noopener">Instagramで見る →</a></p>`;
+}
+
 function renderCountryBody(country, countryAnimals, motif, neighborCountries, prevCountry, nextCountry) {
   if (!country) {
     return `<p class="empty-state">国のデータが見つかりませんでした。</p>`;
@@ -34,9 +48,7 @@ function renderCountryBody(country, countryAnimals, motif, neighborCountries, pr
     ? ""
     : `<div class="notice-banner">この国の詳細情報は準備中です。順次追加していきます。</div>`;
 
-  const videoBlock = country.videoUrl
-    ? `<p><a href="${country.videoUrl}" target="_blank" rel="noopener">関連動画を見る →</a></p>`
-    : `<p>準備中です。</p>`;
+  const videoBlock = renderVideoBlock(country);
 
   const motifLink = motif
     ? `<p><a href="flags.html#motif-${motif.key}">同じモチーフ「${motif.label}」の国を見る →</a></p>`

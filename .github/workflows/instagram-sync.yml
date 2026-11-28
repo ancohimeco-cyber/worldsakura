@@ -1,0 +1,39 @@
+# Daily: link new @worldhimico Instagram videos to their country pages.
+# Needs the repository secret IG_ACCESS_TOKEN (long-lived token, "Instagram API with Instagram Login").
+# Without the secret the job does nothing and succeeds.
+name: Instagram videos -> country pages
+
+on:
+  schedule:
+    - cron: "30 15 * * *" # 00:30 JST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Fetch posts and update data
+        id: fetch
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+        run: |
+          node scripts/update_instagram.js --graph | tee out.txt
+          echo "changed=$(tail -1 out.txt | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Rebuild pages
+        if: steps.fetch.outputs.changed != '0'
+        run: node scripts/build_all.js
+      - name: Commit and push
+        if: steps.fetch.outputs.changed != '0'
+        run: |
+          git config user.name "worldsakura-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data/ country-*.html sitemap.xml
+          git commit -m "Instagram動画を国ページに追加(自動)"
+          git push
